@@ -1,18 +1,24 @@
-# Expense Claim Builder
+# Wynstan Expense Claims (Android web app)
 
-Upload receipt photos or PDFs and auto-fill a staff cash reimbursement claim form. Runs entirely in your browser — no server, no install, no account required.
+Rebuild of `expense_claim_builder.html` as an installable Progressive Web App.
 
-**Use it:** open `index.html` in a browser, or use the GitHub Pages link for this repo (see the repo's "About" section on GitHub, or Settings → Pages once enabled).
+## What it does
+- **Snap receipt** opens the phone camera; the photo is shrunk, stored on the phone and read automatically.
+- Receipts go into the **current claim**, which is saved on the phone (IndexedDB) between sessions — add receipts across days or weeks.
+- Reading: free on-device OCR (Tesseract; text PDFs are read directly) or, optionally, Claude (`claude-opus-5-5`, your own API key, low effort with server-side refusal fallback).
+- Auto category (Fuel, Parking, Tolls, Meals, Accommodation, Taxi, Car hire, Flights, Supplies), breakfast/lunch/dinner from the receipt time, duplicate warning, "to check" counter.
+- **Share claim pack**: one PDF with the Staff Cash Reimbursement Form (Wynstan header/footer, your details, saved signature, lines in date order) followed by every receipt with a caption. Uses the Android share sheet (Outlook, Teams, OneDrive…).
+- **Mark submitted** archives the claim to History (reopen any time) and starts a new one.
+- Installed app appears in Android's **Share** menu, so emailed PDF/image receipts can be sent straight into the current claim.
+- Works offline after first load. Backup/restore to a JSON file.
 
-## How it works
+## Files
+`index.html`, `app.js` (all logic), `sw.js` (offline cache + share target), `manifest.webmanifest`, `icons/`, `form_header.jpg` / `form_footer.jpg` (form letterhead).
 
-- Drop in receipt photos or PDFs — each one is read automatically.
-- By default, receipts are read with free on-device OCR ([Tesseract.js](https://github.com/naptha/tesseract.js)) — nothing to pay for, nothing sent anywhere.
-- Optionally, paste your own [Anthropic API key](https://console.anthropic.com/settings/keys) to use Claude's AI vision instead, for sharper reading of messy or handwritten receipts. The key is only kept in memory for that browser tab and is never saved or sent anywhere except directly to Anthropic's API.
-- Fill in your own name and bank details in the form — nothing is pre-filled, and nothing you type is saved or uploaded anywhere.
-- "Print / Save as PDF" lays the claim out to match the Staff Cash Reimbursement Form and opens your browser's print dialog.
-- "Download collated receipts" bundles all uploaded receipt images into a single PDF for your records.
+## Running locally
+`python -m http.server 8891 --directory expense_app` then open http://localhost:8891 (service workers work on localhost).
 
-## Privacy note
+## Putting it on the phone
+It must be served over **HTTPS** to install. Any static host works (GitHub Pages, Netlify, Azure Static Web Apps). Upload this folder as-is, open the URL in Chrome on Android, then ⋮ → **Install app** / **Add to Home screen**.
 
-This is a static HTML file with no backend. Nothing you enter is transmitted anywhere unless you supply your own Anthropic API key, in which case receipt images are sent directly from your browser to Anthropic's API using that key.
+When you change files, bump `VERSION` in `sw.js` so phones pick up the update.
